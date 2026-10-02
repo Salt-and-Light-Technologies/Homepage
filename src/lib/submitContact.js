@@ -1,18 +1,6 @@
-/**
- * Contact form submission handler.
- *
- * POSTs to the Vercel serverless function at /api/contact,
- * which sends the email via Resend.
- *
- * The only thing you need to configure is the RESEND_API_KEY
- * environment variable — no frontend env vars required.
- *
- * Local dev:  add RESEND_API_KEY=re_xxx to .env.local
- * Production: add RESEND_API_KEY in Vercel → Project Settings → Environment Variables
- */
-
+// Render uses a separate backend origin; same-origin Vercel remains supported.
 export async function submitContact(data) {
-  const res = await fetch('/api/contact', {
+  const res = await fetch(`${(import.meta.env.VITE_CONTACT_API_URL || '').replace(/\/$/, '')}/api/contact`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: salt-and-light-homepage
+    runtime: static
+    buildCommand: npm ci && npm test && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: SKIP_INSTALL_DEPS
+        value: true
+      - key: VITE_SUPABASE_URL
+        value: https://nnkibguknflcdrredzcp.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: VITE_OPERATIONS_API_URL
+        sync: false
+      - key: VITE_CONTACT_API_URL
+        sync: false
