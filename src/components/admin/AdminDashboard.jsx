@@ -1,129 +1,81 @@
-import { useState, useEffect } from 'react'
-import { getPosts, deletePost } from '../../lib/blog'
-import PostEditor from './PostEditor'
+import { useEffect, useState } from 'react'
+import { NavLink, Route, Routes } from 'react-router-dom'
+import { decideApproval, getOperations, requestProspector } from '../../lib/admin'
+import BlogManager from './BlogManager'
 
-function formatDate(iso) {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const sections = [['', 'Dashboard'], ['agents', 'Agents'], ['leads', 'Leads'], ['companies', 'Companies'], ['approvals', 'Approvals'], ['activity', 'Activity'], ['blog', 'Blog'], ['settings', 'Settings']]
+const button = 'rounded-lg px-4 py-2 bg-[#facd12] text-black text-sm font-semibold disabled:opacity-40'
+const field = 'w-full rounded-lg bg-zinc-900 border border-zinc-700 p-3 text-white'
+function Panel({ title, children }) {
+  return <section className="rounded-xl border border-zinc-800 bg-[#111] p-5 mb-5"><h2 className="font-semibold mb-4">{title}</h2>{children}</section>
 }
-
+function Records({ rows, render, empty }) {
+  return rows.length ? <ul className="space-y-3">{rows.map(row => <li className="border-b border-zinc-800 pb-3 break-words" key={row.id}>{render(row)}</li>)}</ul> : <p className="text-zinc-400 text-sm">{empty}</p>
+}
+function Prospector({ data, mutate, busy }) {
+  const [industry, setIndustry] = useState('')
+  const [location, setLocation] = useState('')
+  const [limit, setLimit] = useState(10)
+  return <>
+    <Panel title="Prospector Agent">
+      <p className="text-zinc-400 mb-5">Save a research request for human review. Phase 1 does not research companies, execute agents, or send email. Approval records the decision only.</p>
+      <form className="space-y-4 max-w-lg" onSubmit={e => { e.preventDefault(); mutate(() => requestProspector({ industry, location, limit })) }}>
+        <label className="block">Industry<input required maxLength={120} className={field} value={industry} onChange={e => setIndustry(e.target.value)} /></label>
+        <label className="block">Location<input required maxLength={120} className={field} value={location} onChange={e => setLocation(e.target.value)} /></label>
+        <label className="block">Maximum leads<input required type="number" min="1" max="50" step="1" className={field} value={limit} onChange={e => setLimit(e.target.value === '' ? '' : Number(e.target.value))} /></label>
+        <button disabled={busy} className={button}>{busy ? 'Saving…' : 'Request review'}</button>
+      </form>
+    </Panel>
+    <Panel title="Agent registry"><Records rows={data.agents} empty="No agents configured." render={a => <><strong>{a.name}</strong><p className="text-sm text-zinc-400">{a.description} · {a.status}</p></>} /></Panel>
+    <Panel title="Recent requests"><Records rows={data.runs} empty="No research requests yet." render={r => <><span>{r.input.industry} · {r.input.location}</span><p className="text-sm text-zinc-400">{r.status} · {new Date(r.created_at).toLocaleString()}</p></>} /></Panel>
+  </>
+}
 export default function AdminDashboard({ onLogout }) {
-  const [posts, setPosts] = useState([])
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null) // null = list, 'new' = new post, post obj = edit
-  const [deleting, setDeleting] = useState(null)
-
-  function loadPosts() {
-    setLoading(true)
-    getPosts()
-      .then(setPosts)
-      .catch(console.error)
-      .finally(() => setLoading(false))
+  async function refresh() {
+    setLoading(true); setError('')
+    try { setData(await getOperations()) }
+    catch (err) { setData(null); setError('Operations could not load. Apply the Phase 1 migration and verify access. ' + err.message) }
+    finally { setLoading(false) }
   }
-
-  useEffect(loadPosts, [])
-
-  async function handleDelete(post) {
-    if (!window.confirm(`Delete "${post.title}"? This cannot be undone.`)) return
-    setDeleting(post.id)
-    await deletePost(post.id).catch(console.error)
-    setPosts(prev => prev.filter(p => p.id !== post.id))
-    setDeleting(null)
+  useEffect(() => { refresh() }, [])
+  async function mutate(action) {
+    setBusy(true); setError(''); setNotice('')
+    try { await action(); setNotice('Saved. No agent execution or email was triggered.'); await refresh() }
+    catch (err) { setError(err.message) }
+    finally { setBusy(false) }
   }
-
-  if (editing !== null) {
-    return (
-      <PostEditor
-        post={editing === 'new' ? null : editing}
-        onSave={() => { setEditing(null); loadPosts() }}
-        onCancel={() => setEditing(null)}
-      />
-    )
-  }
-
-  return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white">
-      {/* Top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 border-b bg-[#0B0B0B]/90 backdrop-blur-md"
-           style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-        <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src="/CompanyLogoFlatYellowClear.png" alt="" className="h-6 w-auto" />
-            <span className="text-xs text-zinc-600 font-medium">Admin</span>
-          </div>
-          <button onClick={onLogout}
-                  className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors duration-150">
-            Sign out
-          </button>
-        </div>
-      </div>
-
-      <main className="max-w-5xl mx-auto px-6 pt-24 pb-20">
-        <div className="flex items-center justify-between mb-10">
-          <h1 className="text-2xl font-bold text-white">Blog Posts</h1>
-          <button onClick={() => setEditing('new')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-[#0B0B0B] bg-[#facd12] hover:brightness-110 transition-all">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-            </svg>
-            New Post
-          </button>
-        </div>
-
-        {loading && (
-          <div className="flex flex-col gap-3">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-16 rounded-xl animate-pulse" style={{ background: '#111' }} />
-            ))}
-          </div>
-        )}
-
-        {!loading && posts.length === 0 && (
-          <div className="flex flex-col items-center gap-4 py-20 text-center">
-            <p className="text-zinc-600 text-sm">No posts yet.</p>
-            <button onClick={() => setEditing('new')}
-                    className="text-sm text-[#facd12] hover:underline">
-              Write your first post →
-            </button>
-          </div>
-        )}
-
-        {!loading && posts.length > 0 && (
-          <div className="flex flex-col gap-2">
-            {posts.map(post => (
-              <div key={post.id}
-                   className="flex items-center gap-4 px-5 py-4 rounded-xl"
-                   style={{ border: '1px solid rgba(255,255,255,0.07)', background: '#111' }}>
-                {/* Thumbnail */}
-                <div className="w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-zinc-800">
-                  {post.thumbnail_url && (
-                    <img src={post.thumbnail_url} alt="" className="w-full h-full object-cover" />
-                  )}
-                </div>
-
-                {/* Title + date */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">{post.title}</p>
-                  <p className="text-xs text-zinc-600 mt-0.5">{formatDate(post.published_at)}</p>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <button onClick={() => setEditing(post)}
-                          className="text-xs text-zinc-500 hover:text-white transition-colors duration-150 px-3 py-1.5 rounded-lg"
-                          style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-                    Edit
-                  </button>
-                  <button onClick={() => handleDelete(post)}
-                          disabled={deleting === post.id}
-                          className="text-xs text-red-600 hover:text-red-400 transition-colors duration-150 disabled:opacity-40">
-                    {deleting === post.id ? '…' : 'Delete'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
-  )
+  const pending = data?.approvals.filter(a => a.status === 'pending') ?? []
+  const content = loading ? <p role="status">Loading operations…</p> : !data ? <p className="text-zinc-400">Operations are unavailable. Blog management remains accessible from the navigation.</p> : <Routes>
+    <Route index element={<>
+      <h1 className="text-3xl font-bold mb-6">Operations dashboard</h1>
+      <div className="grid sm:grid-cols-3 gap-4 mb-6">{[['Agents', data.agents.length], ['Pending reviews (latest 100)', pending.length], ['Recent requests (latest 30)', data.runs.length]].map(([label, value]) => <Panel key={label} title={label}><p className="text-3xl text-[#facd12]">{value}</p></Panel>)}</div>
+      <Panel title="Phase 1 · Human review"><p className="text-zinc-400">Prospector requests and approval decisions are stored with an activity trail. Research execution, campaigns, website auditing, and outreach are future phases.</p></Panel>
+    </>} />
+    <Route path="agents" element={<Prospector data={data} mutate={mutate} busy={busy} />} />
+    <Route path="leads" element={<Panel title="Leads"><Records rows={data.leads} empty="No leads yet. Research execution will populate this in a future phase." render={r => <>{r.name}<p className="text-zinc-400 text-sm">{r.status}</p></>} /></Panel>} />
+    <Route path="companies" element={<Panel title="Companies"><Records rows={data.companies} empty="No companies yet." render={r => <>{r.name}<p className="text-zinc-400 text-sm">{r.website || 'Website not provided'}</p></>} /></Panel>} />
+    <Route path="approvals" element={<Panel title="Approvals"><p className="text-zinc-400 mb-4">Decisions do not execute requests or authorize email sending.</p><Records rows={data.approvals} empty="No requests to review." render={a => <><p className="font-medium">{a.summary}</p><p className="text-sm text-zinc-400 mb-3">{a.status}</p>{a.status === 'pending' && <div className="flex gap-3"><button className={button} disabled={busy} onClick={() => mutate(() => decideApproval(a.id, 'approved'))}>Approve</button><button className="px-4 py-2 border border-zinc-600 rounded-lg disabled:opacity-40" disabled={busy} onClick={() => mutate(() => decideApproval(a.id, 'rejected'))}>Reject</button></div>}</>} /></Panel>} />
+    <Route path="activity" element={<Panel title="Activity · Latest 50 events"><Records rows={data.activity} empty="No activity recorded yet." render={r => <><p>{r.action} · {r.entity_type}</p><p className="text-sm text-zinc-400">{new Date(r.created_at).toLocaleString()} · {r.actor_id || 'Database owner / system'} · {r.entity_id}</p></>} /></Panel>} />
+    <Route path="settings" element={<Panel title="Settings"><p className="text-zinc-400">Admin membership is managed by the project owner in Supabase. Agent execution and outbound email are disabled in Phase 1.</p></Panel>} />
+    <Route path="*" element={<p>Choose a section from the navigation.</p>} />
+  </Routes>
+  return <div className="min-h-screen bg-[#0B0B0B] text-white md:flex">
+    <aside className="md:w-60 shrink-0 border-b md:border-r border-zinc-800 p-5">
+      <img src="/CompanyLogoFlatYellowClear.png" alt="Salt and Light Technologies" className="h-7 mb-5" />
+      <p className="text-xs uppercase tracking-widest text-zinc-400 mb-4">Private operations</p>
+      <nav aria-label="Admin navigation" className="flex flex-wrap md:flex-col gap-2">{sections.map(([path, label]) => <NavLink key={path} end to={'/admin' + (path ? '/' + path : '')} className={({ isActive }) => 'px-3 py-2 rounded-lg text-sm ' + (isActive ? 'bg-[#facd12]/10 text-[#facd12]' : 'text-zinc-400 hover:text-white')}>{label}</NavLink>)}</nav>
+      <button onClick={onLogout} className="mt-6 text-sm text-zinc-400">Sign out</button>
+    </aside>
+    <main className="flex-1 min-w-0 p-5 md:p-10 max-w-6xl">
+      <div className="flex justify-between gap-4 mb-6"><p className="text-sm text-zinc-400">AI operations · Phase 1</p><button disabled={busy || loading} onClick={refresh} className="text-sm text-[#facd12] disabled:opacity-40">Refresh</button></div>
+      {error && <p role="alert" className="p-4 mb-4 rounded-lg border border-red-900 text-red-300">{error}</p>}
+      {notice && <p role="status" className="p-4 mb-4 text-green-300">{notice}</p>}
+      <Routes><Route path="blog" element={<BlogManager />} /><Route path="*" element={content} /></Routes>
+    </main>
+  </div>
 }

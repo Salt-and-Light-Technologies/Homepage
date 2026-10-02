@@ -33,3 +33,7 @@ This repository contains the full marketing website and blog platform for Salt a
 Created by James McDougall
 
 Private — © Salt and Light Technologies. All rights reserved.
+
+## Private operations dashboard
+
+See [admin frontend notes](docs/admin-phase1.md). The separate `Homepage-Backend` repository owns operations APIs and all migrations. Its `docs/phase1-setup.md` provides provisioning, configuration, Vercel, verification, rollback and review commands. Phase 1 saves human-review Prospector requests only. It does not execute research or send operations email.

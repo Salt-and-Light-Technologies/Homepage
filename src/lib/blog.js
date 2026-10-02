@@ -45,8 +45,9 @@ export async function updatePost(id, updates) {
 }
 
 export async function deletePost(id) {
-  const { error } = await supabase.from('posts').delete().eq('id', id)
+  const { data, error } = await supabase.from('posts').delete().eq('id', id).select('id').single()
   if (error) throw error
+  if (!data || data.id !== id) throw new Error('Post was not deleted. Verify admin access and refresh.')
 }
 
 // ─── Image upload ─────────────────────────────────────────────────────────────

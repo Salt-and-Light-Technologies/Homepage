@@ -119,7 +119,7 @@ export default function PostEditor({ post, onSave, onCancel }) {
   return (
     <div className="min-h-screen bg-[#0B0B0B] text-white">
       {/* Top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 border-b bg-[#0B0B0B]/90 backdrop-blur-md"
+      <div className="sticky top-0 z-30 border-b bg-[#0B0B0B]/90 backdrop-blur-md"
            style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
         <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
           <button onClick={onCancel}
@@ -130,14 +130,14 @@ export default function PostEditor({ post, onSave, onCancel }) {
             Back
           </button>
           <span className="text-xs text-zinc-500 font-medium">{isEdit ? 'Edit Post' : 'New Post'}</span>
-          <button onClick={handleSave} disabled={saving}
+          <button onClick={handleSave} disabled={saving || uploadingThumb || !editor}
                   className="px-4 py-1.5 rounded-lg text-xs font-semibold text-[#0B0B0B] bg-[#facd12] hover:brightness-110 disabled:opacity-50 transition-all">
             {saving ? 'Saving…' : isEdit ? 'Update' : 'Publish'}
           </button>
         </div>
       </div>
 
-      <main className="max-w-3xl mx-auto px-6 pt-24 pb-24">
+      <main className="max-w-3xl mx-auto px-2 sm:px-6 pt-8 pb-24">
         <div className="flex flex-col gap-7">
 
           {error && (
