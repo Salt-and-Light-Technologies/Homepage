@@ -69,13 +69,19 @@ function Footer() {
   </div></footer>
 }
 
+const refreshedHeroes = new Set(['government', 'solutions', 'security', 'cloud-modernization', 'applications'])
+
+function heroSource(image) {
+  return `/rebrand/${refreshedHeroes.has(image) ? 'hero/' : ''}${image}.jpg`
+}
+
 export function pageHead(pathname) {
   const page = marketingPages[pathname]
   return {
     title: page ? `${page.title} | ${company}` : `Page not found | ${company}`,
     description: page?.description || 'Find technology services and solutions from Salt and Light Technologies.',
     url: page ? `${origin}${pathname}` : null,
-    image: page ? `${origin}/rebrand/${page.image}.jpg` : null,
+    image: page ? `${origin}${heroSource(page.image)}` : null,
   }
 }
 
@@ -152,12 +158,15 @@ export function Eyebrow({ children }) {
 
 export function Hero({ label, title, description, image, back, children, home = false, art = false }) {
   const skyline = image === 'gateway-arch-dusk'
-  const className = ['sl-hero', home && 'sl-hero-home', skyline && 'sl-hero-skyline', art && 'sl-hero-art'].filter(Boolean).join(' ')
+  const refreshed = refreshedHeroes.has(image)
+  const highResolution = skyline || refreshed
+  const mobileSource = refreshed ? `/rebrand/hero/${image}-mobile.jpg` : skyline && '/rebrand/gateway-arch-mobile.jpg'
+  const className = ['sl-hero', home && 'sl-hero-home', skyline && 'sl-hero-skyline', art && 'sl-hero-art', refreshed && 'sl-hero-hires'].filter(Boolean).join(' ')
 
   return <section className={className}>
-    <picture className="sl-hero-media">
-      {skyline && <source media="(max-width: 46rem)" srcSet="/rebrand/gateway-arch-mobile.jpg" />}
-      <img src={`/rebrand/${image}.jpg`} alt="" width={skyline ? 1536 : 1000} height={skyline ? 1024 : 600} fetchPriority="high" />
+    <picture className="sl-hero-media" data-subject={refreshed ? image : undefined}>
+      {mobileSource && <source media="(max-width: 46rem)" srcSet={mobileSource} />}
+      <img src={heroSource(image)} alt="" width={highResolution ? 1536 : 1000} height={highResolution ? 1024 : 600} fetchPriority="high" />
     </picture>
     <div className="sl-wrap sl-hero-inner">
       {back && <Link to={back[1]} className="sl-back">← {back[0]}</Link>}
