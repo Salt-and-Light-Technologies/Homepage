@@ -24,7 +24,7 @@ export default function ScrollManager() {
     // Wait a tick for the target route's content to mount.
     const raf = requestAnimationFrame(() => {
       const el = document.getElementById(id)
-      if (el) el.scrollIntoView({ behavior: pathChanged ? 'auto' : 'smooth' })
+      if (el) el.scrollIntoView()
     })
     return () => cancelAnimationFrame(raf)
   }, [location.pathname, location.hash])

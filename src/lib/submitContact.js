@@ -14,8 +14,8 @@ export async function submitContact(data) {
     }),
   })
 
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok || body?.ok !== true) {
     throw new Error(body?.error ?? `Submission failed (${res.status})`)
   }
 }
