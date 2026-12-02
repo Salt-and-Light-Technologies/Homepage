@@ -69,7 +69,7 @@ function Footer() {
   </div></footer>
 }
 
-const refreshedHeroes = new Set(['government', 'solutions', 'security', 'cloud-modernization', 'applications'])
+const refreshedHeroes = new Set(['government', 'solutions', 'security', 'cloud-modernization', 'applications', 'inventory'])
 
 function heroSource(image) {
   return `/rebrand/${refreshedHeroes.has(image) ? 'hero/' : ''}${image}.jpg`
