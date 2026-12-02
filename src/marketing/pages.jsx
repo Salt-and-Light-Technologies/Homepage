@@ -4,6 +4,8 @@ import { Button, ClientLogos, CTA, Eyebrow, Hero, Icon, Testimonials } from './l
 
 const government = solutions.find(item => item.image === 'government')
 const governmentPath = `/solutions/${government.slug}`
+const featuredSolutions = solutions.filter(item => item.featured)
+const solutionsByGoal = solutions.filter(item => !item.featured)
 
 function Art({ image, className = '' }) {
   return <img className={className} src={`/rebrand/${image}.jpg`} width="1000" height="570" loading="lazy" decoding="async" alt="" />
@@ -30,7 +32,7 @@ function ServiceList() {
 function FeatureCards({ items }) {
   return <ul className="sl-grid sl-feature-cards">{items.map(item => <li key={item.slug}>
     <Link className="sl-feature" to={`/solutions/${item.slug}`}>
-      <Art image={item.image} />
+      <Art image={item.cardImage ?? item.image} />
       <div><h3>{item.title}</h3><p>{item.description}</p><span>Explore solution <Icon /></span></div>
     </Link>
   </li>)}</ul>
@@ -61,7 +63,7 @@ export function Home() {
     </section>
     <section className="sl-section sl-wrap">
       <div className="sl-section-heading"><div><Eyebrow>Featured solutions</Eyebrow><h2>Start with the challenge.</h2></div><Button secondary to="/solutions">View all solutions</Button></div>
-      <FeatureCards items={solutions.slice(6)} />
+      <FeatureCards items={featuredSolutions} />
     </section>
     <ClientLogos /><Testimonials />
     <CTA id="contact" description={tagline} />
@@ -93,10 +95,10 @@ export function Solutions() {
     </Hero>
     <section id="solution-directory" className="sl-section sl-wrap sl-directory">
       <h2>Explore by business goal</h2>
-      <ul className="sl-solution-directory">{solutions.slice(0, 6).map(item => <li key={item.slug}><Link className="sl-card" to={`/solutions/${item.slug}`}><Icon name={item.icon} /><span>{item.title}</span><Icon /></Link></li>)}</ul>
+      <ul className="sl-solution-directory">{solutionsByGoal.map(item => <li key={item.slug}><Link className="sl-card" to={`/solutions/${item.slug}`}><Icon name={item.icon} /><span>{item.title}</span><Icon /></Link></li>)}</ul>
     </section>
     <section className="sl-section sl-band"><div className="sl-wrap">
-      <Eyebrow>Featured solutions</Eyebrow><h2>Solving real business challenges.</h2><FeatureCards items={solutions.slice(6)} />
+      <Eyebrow>Featured solutions</Eyebrow><h2>Solving real business challenges.</h2><FeatureCards items={featuredSolutions} />
     </div></section>
     <CTA />
   </>
@@ -115,7 +117,7 @@ export function Detail({ type }) {
   const projectPath = `/contact?interest=${entry.slug}`
 
   return <>
-    <Hero art={isService} label={isService ? 'IT services' : 'Technology solutions'} title={title} description={entry.description} image={entry.image} back={[isService ? 'All services' : 'All solutions', `/${type}`]}>
+    <Hero art={isService || Boolean(entry.examples)} label={isService ? 'IT services' : 'Technology solutions'} title={title} description={entry.description} image={entry.image} back={[isService ? 'All services' : 'All solutions', `/${type}`]}>
       <Button to={projectPath}>{entry === government ? 'Discuss your initiative' : 'Discuss your project'}</Button>
     </Hero>
     {entry.industries && <section aria-label="Capabilities at a glance" className="sl-capability-rail">

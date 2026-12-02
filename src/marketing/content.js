@@ -20,7 +20,7 @@ export const services = [
     description: 'Build custom software around the work your people and customers need to do.',
     overview: 'From discovery through launch, we design and build web, mobile, and enterprise applications with a practical plan for integration and ongoing maintenance.',
     capabilities: [['Custom applications', 'Build internal tools, customer portals, and enterprise platforms around real workflows.'], ['Mobile app development', 'Put essential tasks in reach on iOS and Android.'], ['Web design and development', 'Create responsive, accessible websites and web applications.'], ['UI/UX design', 'Use research, prototypes, and usability feedback to improve key interactions.']],
-    outcomes: 'Software your users can work with and your team can maintain as needs evolve.', related: ['custom-applications', 'customer-experience', 'field-operations-platform'],
+    outcomes: 'Software your users can work with and your team can maintain as needs evolve.', related: ['custom-websites-apps', 'custom-applications', 'customer-experience', 'field-operations-platform'],
     examples: [['mobile', 'Mobile applications'], ['web', 'Web development'], ['design', 'UI/UX design']],
   },
   {
@@ -104,7 +104,7 @@ export const solutions = [
     outcomes: 'An application that fits your workflow and has room to evolve.',
   },
   {
-    slug: 'field-operations-platform', title: 'Field Operations Platform', image: 'field', icon: 'compass',
+    slug: 'field-operations-platform', title: 'Field Operations Platform', image: 'field', featured: true, icon: 'compass',
     description: 'Connect field teams with the jobs, data, and tools they need away from the office.',
     overview: 'We design field platforms around the people doing the work and the teams coordinating it, including environments with inconsistent connectivity.',
     capabilities: [['Dispatch and assignments', 'Give teams a shared view of jobs, priorities, and status.'], ['Mobile data capture', 'Collect photos, notes, forms, and locations where work happens.'], ['Equipment and reporting', 'Track assets and surface updates for coordinators and managers.']],
@@ -112,7 +112,7 @@ export const solutions = [
     industries: ['Construction and site management', 'Utilities and infrastructure', 'Field services'],
   },
   {
-    slug: 'government-digital-modernization', title: 'Government Digital Modernization', image: 'government', icon: 'building',
+    slug: 'government-digital-modernization', title: 'Government Digital Modernization', image: 'government', featured: true, icon: 'building',
     description: 'Modernize public-sector systems and improve the delivery of digital services.',
     overview: 'We help agencies and municipalities plan changes to legacy systems, improve access to services, and prepare for security, procurement, and continuity requirements.',
     capabilities: [['Legacy modernization', 'Map dependencies and phase upgrades around critical public services.'], ['Accessible digital services', 'Design public-facing workflows around usability and accessibility requirements.'], ['Infrastructure and governance', 'Plan secure integration, data stewardship, and long-term support.']],
@@ -120,12 +120,25 @@ export const solutions = [
     industries: ['Federal agencies', 'State agencies', 'Municipalities'],
   },
   {
-    slug: 'inventory-asset-management', title: 'Inventory & Asset Management', image: 'inventory', icon: 'layers',
+    slug: 'inventory-asset-management', title: 'Inventory & Asset Management', image: 'inventory', cardImage: 'inventory-card', featured: true, icon: 'layers',
     description: 'See what you have, where it is, and what needs attention.',
     overview: 'We connect inventory, equipment, and operational records so teams can understand how assets move across sites and throughout their useful life.',
     capabilities: [['Inventory and asset tracking', 'Record locations, quantities, ownership, and equipment history.'], ['Updates and notifications', 'Create alerts and workflows for shortages, transfers, and maintenance.'], ['Operational reporting', 'Give teams visibility into utilization and lifecycle costs.']],
     outcomes: 'More reliable inventory records and clearer asset decisions across locations.',
     industries: ['Manufacturing', 'Field services', 'Construction'],
+  },
+  {
+    slug: 'custom-websites-apps', title: 'Custom Websites & Apps', image: 'web', featured: true, icon: 'code',
+    description: 'Plan, design, and build a responsive website, web app, or mobile app around what your users need to do.',
+    overview: 'We start with your goals, audience, and existing tools. Together we identify whether a website, web app, or mobile app best fits the job, then map the pages, features, and integrations needed for a first release.',
+    capabilities: [
+      ['Website design and development', 'Create a responsive, accessible site with clear navigation, a manageable content setup, and a foundation for search visibility.'],
+      ['Web and mobile app development', 'Build the features your users need, from online accounts and bookings to mobile workflows on iOS and Android.'],
+      ['Prototyping and usability testing', 'Test navigation and key tasks with prototypes before committing to the full build.'],
+      ['Launch and ongoing support', 'Plan content migration, redirects, analytics, and maintenance so your team can run and improve the experience after launch.'],
+    ],
+    outcomes: 'A website or app that helps people complete the tasks they came for, with a clear plan for keeping it current.',
+    examples: [['web', 'Responsive websites'], ['mobile', 'Mobile apps'], ['design', 'Usability and interface design']],
   },
 ]
 

@@ -131,6 +131,7 @@
 .sl-service-cards > li:last-child .sl-service-card { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; align-items: center; }
 .sl-service-cards > li:last-child .sl-card-art { min-height: 100%; }
 .sl-service-cards > li:last-child .sl-card-copy { padding: 1.1rem 1.35rem; }
+.sl-grid.sl-feature-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sl-feature { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: end; height: 100%; min-height: clamp(17.5rem, 14vw, 32rem); overflow: hidden; background: var(--sl-surface); border: 1px solid #40454b; border-radius: var(--sl-radius); transition: border-color var(--sl-transition); }
 .sl-feature::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #090e13 3%, #090e13eb 27%, #090e137d 58%, transparent 90%); }
 .sl-feature img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -207,6 +208,9 @@
   .sl-stack-layer .sl-icon { width: 2rem; height: 2rem; }
   .sl-footer-grid { grid-template-columns: 1.1fr .85fr 1fr; }
 }
+@media (max-width: 72rem) {
+  .sl-grid.sl-feature-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 54rem) {
   .sl-capabilities { grid-template-columns: 1fr 1fr; }
   .sl-stack { display: none; }
@@ -230,12 +234,15 @@
   .sl-home-process .sl-steps::before { inset: 0 50% 0 auto; width: 1px; height: auto; background: linear-gradient(transparent, var(--sl-gold), transparent); }
   .sl-values .sl-card + .sl-card { border-left-color: transparent; border-top-color: var(--sl-line); }
   .sl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sl-steps, .sl-feature-cards, .sl-split, .sl-contact, .sl-capabilities, .sl-example-cards { grid-template-columns: 1fr; }
+  .sl-steps, .sl-split, .sl-contact, .sl-capabilities, .sl-example-cards { grid-template-columns: 1fr; }
   .sl-service-cards > li:last-child .sl-service-card { display: flex; }
   .sl-service-cards > li:last-child .sl-card-art { min-height: 0; }
   .sl-overview > p:last-child { border-left: 0; padding-left: 0; }
   .sl-footer-grid { grid-template-columns: 1fr 1fr; }
   .sl-footer-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 35rem) {
+  .sl-grid.sl-feature-cards { grid-template-columns: 1fr; }
 }
 @media (max-width: 27rem) {
   .sl-service-cards, .sl-detail-cards, .sl-fields { grid-template-columns: 1fr; }
