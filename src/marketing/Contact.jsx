@@ -86,7 +86,7 @@ function InquiryForm() {
 
 export default function Contact() {
   return <>
-    <Hero label="Contact us" title={<>Let’s build <em>what’s next.</em></>} description="Tell us about your goals, challenges, or upcoming initiative." image="contact"><Button to="#inquiry">Start a conversation</Button></Hero>
+    <Hero label="Contact us" title={<>Let’s build <em>what’s next.</em></>} description="Tell us about your goals, challenges, or upcoming initiative." image="gateway-arch-dusk"><Button to="#inquiry">Start a conversation</Button></Hero>
     <section id="inquiry" className="sl-section sl-wrap sl-contact">
       <div><h2>Talk to our team</h2><p>Start with the problem you’re trying to solve. We’ll talk through what a project could look like.</p>
         <ul className="sl-contact-list">

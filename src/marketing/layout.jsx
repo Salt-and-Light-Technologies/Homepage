@@ -150,11 +150,15 @@ export function Eyebrow({ children }) {
   return <p className="sl-eyebrow">{children}</p>
 }
 
-export function Hero({ label, title, description, image, back, children, home = false }) {
-  return <section className={home ? 'sl-hero sl-hero-home' : 'sl-hero'}>
-    <div className="sl-hero-media">
-      <img src={`/rebrand/${image}.jpg`} alt="" width="1000" height="600" fetchPriority="high" />
-    </div>
+export function Hero({ label, title, description, image, back, children, home = false, art = false }) {
+  const skyline = image === 'gateway-arch-dusk'
+  const className = ['sl-hero', home && 'sl-hero-home', skyline && 'sl-hero-skyline', art && 'sl-hero-art'].filter(Boolean).join(' ')
+
+  return <section className={className}>
+    <picture className="sl-hero-media">
+      {skyline && <source media="(max-width: 46rem)" srcSet="/rebrand/gateway-arch-mobile.jpg" />}
+      <img src={`/rebrand/${image}.jpg`} alt="" width={skyline ? 1536 : 1000} height={skyline ? 1024 : 600} fetchPriority="high" />
+    </picture>
     <div className="sl-wrap sl-hero-inner">
       {back && <Link to={back[1]} className="sl-back">← {back[0]}</Link>}
       <Eyebrow>{label}</Eyebrow>

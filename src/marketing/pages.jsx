@@ -17,7 +17,7 @@ function Steps({ items = process }) {
 
 function AbstractStack() {
   return <div className="sl-stack" aria-hidden="true">
-    {['cloud', 'code', 'shield', 'layers'].map((icon, index) => <div key={icon} style={{ '--stack-index': index }}><Icon name={icon} /></div>)}
+    {['cloud', 'code', 'shield', 'layers'].map(icon => <div className="sl-stack-layer" key={icon}><Icon name={icon} /></div>)}
   </div>
 }
 
@@ -38,7 +38,7 @@ function FeatureCards({ items }) {
 
 export function Home() {
   return <>
-    <Hero home label="IT consulting & technology solutions" title={<>Technology that moves your business <em>forward.</em></>} description="Full-service IT consulting based in St. Louis, serving organizations nationwide." image="st-louis">
+    <Hero home label="IT consulting & technology solutions" title={<>Technology that moves your business <em>forward.</em></>} description="Full-service IT consulting based in St. Louis, serving organizations nationwide." image="gateway-arch-dusk">
       <Button>Let’s Talk</Button><Button secondary to="#how-we-help">See how we help</Button>
     </Hero>
 
@@ -47,12 +47,12 @@ export function Home() {
       <h2>More than IT.<br /><em>A strategic partner.</em></h2>
       <p>Plan, build, and support the technology your organization relies on.</p>
     </section>
-    <section className="sl-section sl-arc">
+    <section className="sl-section sl-arc sl-home-process">
       <div className="sl-wrap sl-centered">
         <Eyebrow>How we work</Eyebrow><h2>A clear path forward.</h2><Steps />
       </div>
     </section>
-    <section id="services" className="sl-section sl-band">
+    <section id="services" className="sl-section sl-home-capabilities">
       <div className="sl-wrap sl-capabilities">
         <div><Eyebrow>Our capabilities</Eyebrow><h2>Strategic solutions across your technology stack.</h2><Button secondary to="/services">Explore all services</Button></div>
         <AbstractStack />
@@ -70,10 +70,10 @@ export function Home() {
 
 export function Services() {
   return <>
-    <Hero label="Our services" title={<>End-to-end IT consulting and <em>technology solutions.</em></>} description="From strategy and procurement through implementation and ongoing support, we help you make technology work for your organization." image="services">
+    <Hero art label="Our services" title={<>End-to-end IT consulting and <em>technology solutions.</em></>} description="From strategy and procurement through implementation and ongoing support, we help you make technology work for your organization." image="services">
       <Button>Start a conversation</Button><Button secondary to="#service-directory">Explore services</Button>
     </Hero>
-    <section id="service-directory" className="sl-section sl-wrap" aria-labelledby="sl-services-heading">
+    <section id="service-directory" className="sl-section sl-wrap sl-directory" aria-labelledby="sl-services-heading">
       <div className="sl-section-heading"><h2 id="sl-services-heading">Explore our services</h2></div>
       <ul className="sl-grid sl-service-cards">{services.map(item => <li key={item.slug}>
         <Link className="sl-card sl-service-card" to={`/services/${item.slug}`}>
@@ -88,10 +88,10 @@ export function Services() {
 
 export function Solutions() {
   return <>
-    <Hero label="Solutions" title={<>Technology solutions for <em>real business challenges.</em></>} description="Improve how you operate, serve customers, and deliver essential services with technology built around the work itself." image="solutions">
+    <Hero art label="Solutions" title={<>Technology solutions for <em>real business challenges.</em></>} description="Improve how you operate, serve customers, and deliver essential services with technology built around the work itself." image="solutions">
       <Button to="#solution-directory">Explore solutions</Button>
     </Hero>
-    <section id="solution-directory" className="sl-section sl-wrap">
+    <section id="solution-directory" className="sl-section sl-wrap sl-directory">
       <h2>Explore by business goal</h2>
       <ul className="sl-solution-directory">{solutions.slice(0, 6).map(item => <li key={item.slug}><Link className="sl-card" to={`/solutions/${item.slug}`}><Icon name={item.icon} /><span>{item.title}</span><Icon /></Link></li>)}</ul>
     </section>
@@ -107,36 +107,47 @@ export function Detail({ type }) {
   const isService = type === 'services'
   const entry = (isService ? services : solutions).find(item => item.slug === slug.toLowerCase())
   if (!entry) return <NotFound />
+  const titleParts = entry.title.split(' ')
+  const accent = titleParts.pop()
+  const title = <>{titleParts.join(' ')} {titleParts.length ? <em>{accent}</em> : accent}</>
   const related = isService ? solutions.filter(item => entry.related.includes(item.slug)) : services.filter(item => item.related.includes(entry.slug))
 
+  const projectPath = `/contact?interest=${entry.slug}`
+
   return <>
-    <Hero label={isService ? 'IT services' : 'Technology solutions'} title={entry.title} description={entry.description} image={entry.image} back={[isService ? 'All services' : 'All solutions', `/${type}`]}>
-      <Button to={`/contact?interest=${entry.slug}`}>{entry === government ? 'Discuss your initiative' : 'Discuss your project'}</Button>
+    <Hero art={isService} label={isService ? 'IT services' : 'Technology solutions'} title={title} description={entry.description} image={entry.image} back={[isService ? 'All services' : 'All solutions', `/${type}`]}>
+      <Button to={projectPath}>{entry === government ? 'Discuss your initiative' : 'Discuss your project'}</Button>
     </Hero>
+    {entry.industries && <section aria-label="Capabilities at a glance" className="sl-capability-rail">
+      <ul className="sl-wrap">{entry.capabilities.map(([name]) => <li key={name}><Icon name={entry.icon} />{name}</li>)}</ul>
+    </section>}
     <section className="sl-section sl-band">
-      <div className="sl-wrap sl-split sl-overview"><h2>{isService ? 'Service overview' : 'Solution overview'}</h2><p>{entry.overview}</p></div>
+      <div className="sl-wrap sl-split sl-overview"><h2>{isService ? 'Service' : 'Solution'} <em>overview</em></h2><p>{entry.overview}</p></div>
     </section>
+    {entry.examples && <section className="sl-section sl-story-section sl-arc">
+      <div className="sl-wrap sl-centered"><Eyebrow>Our approach</Eyebrow><h2>From idea to <em>impact.</em></h2><Steps /></div>
+    </section>}
     <section className="sl-section sl-wrap">
       <Eyebrow>{isService ? 'What we deliver' : 'Key capabilities'}</Eyebrow><h2>How we can help</h2>
       <ul className="sl-grid sl-detail-cards">{entry.capabilities.map(([title, description]) => <li className="sl-card" key={title}><Icon name={entry.icon} /><h3>{title}</h3><p>{description}</p></li>)}</ul>
       {entry.examples && <ul className="sl-grid sl-example-cards">{entry.examples.map(([image, label]) => <li key={image} className="sl-card"><Art image={image} /><h3>{label}</h3></li>)}</ul>}
     </section>
     <section className="sl-section sl-band">
-      <div className="sl-wrap sl-split sl-overview"><div><Eyebrow>What we work toward</Eyebrow><h2>The outcome</h2></div><p>{entry.outcomes}</p></div>
+      <div className="sl-wrap sl-split sl-overview"><div><Eyebrow>What we work toward</Eyebrow><h2>The <em>outcome</em></h2></div><p>{entry.outcomes}</p></div>
     </section>
     {entry.industries && <section className="sl-section sl-wrap"><h2>Where it fits</h2><ul className="sl-tag-list">{entry.industries.map(industry => <li key={industry}>{industry}</li>)}</ul></section>}
-    {isService && <section className="sl-section sl-wrap sl-centered"><Eyebrow>Our approach</Eyebrow><h2>From discovery to delivery.</h2><Steps /></section>}
+    {isService && !entry.examples && <section className="sl-section sl-wrap sl-centered"><Eyebrow>Our approach</Eyebrow><h2>From discovery to delivery.</h2><Steps /></section>}
     {related.length > 0 && <section className="sl-section sl-wrap">
       <h2>{isService ? 'Related solutions' : 'Related services'}</h2>
       <ul className="sl-related">{related.map(item => <li key={item.slug}><Link to={`/${isService ? 'solutions' : 'services'}/${item.slug}`}>{item.title} <Icon /></Link></li>)}</ul>
     </section>}
-    <CTA to={`/contact?interest=${entry.slug}`} />
+    <CTA to={projectPath} />
   </>
 }
 
 export function About() {
   return <>
-    <Hero label="About us" title={<>Purpose-driven <em>technology consulting.</em></>} description="We help organizations plan, build, and support the technology they depend on." image="about">
+    <Hero label="About us" title={<>Purpose-driven <em>technology consulting.</em></>} description="We help organizations plan, build, and support the technology they depend on." image="gateway-arch-dusk">
       <Button secondary to="#our-story">Our story</Button>
     </Hero>
     <section id="our-story" className="sl-section sl-wrap sl-split sl-story">
@@ -148,7 +159,7 @@ export function About() {
       <div><Eyebrow>Our mission</Eyebrow><h2>Help organizations do better work with technology.</h2></div>
       <p>We connect technology decisions to the work people do every day, from the systems a team uses internally to the digital services an organization provides to the public.</p>
     </div></section>
-    <section className="sl-section sl-wrap sl-centered">
+    <section className="sl-section sl-wrap sl-centered sl-values">
       <Eyebrow>Our values</Eyebrow><h2>The principles that guide us.</h2>
       <Steps items={ [['Partnership', 'Work alongside the people who will use and support the solution.', 'people'], ['Integrity', 'Communicate tradeoffs clearly and follow through on commitments.', 'shield'], ['Practical innovation', 'Use new tools where they solve a problem and can be supported.', 'compass']] } />
     </section>

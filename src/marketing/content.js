@@ -69,14 +69,14 @@ export const solutions = [
     outcomes: 'Fewer manual steps and better visibility into how work moves.',
   },
   {
-    slug: 'customer-experience', title: 'Customer Experience', image: 'experience', icon: 'people',
+    slug: 'customer-experience', title: 'Customer Experience', image: 'gateway-arch-dusk', icon: 'people',
     description: 'Create digital experiences that help customers get things done.',
     overview: 'We look at how customers move between your website, apps, and support channels, then focus on the interactions that create the most friction.',
     capabilities: [['Journey mapping', 'Identify where customers get stuck and what they need at each step.'], ['Accessible design', 'Make key tasks easier to find, understand, and complete.'], ['Connected support', 'Carry context between customer channels and the people who support them.']],
     outcomes: 'Clearer journeys and easier access to the services customers use.',
   },
   {
-    slug: 'growth-revenue', title: 'Growth & Revenue', image: 'growth', icon: 'chart',
+    slug: 'growth-revenue', title: 'Growth & Revenue', image: 'gateway-arch-dusk', icon: 'chart',
     description: 'Build digital systems that support new customers, offerings, and revenue.',
     overview: 'We help turn growth goals into a technology plan, from improving a sales workflow to launching a new digital offering.',
     capabilities: [['Revenue workflows', 'Connect sales, service, and reporting around shared customer information.'], ['Digital products', 'Validate and build new products or channels in manageable stages.'], ['Performance measurement', 'Track customer acquisition and conversion to guide the next investment.']],
@@ -137,12 +137,12 @@ export const process = [
 
 export const nav = [['Services', '/services'], ['Solutions', '/solutions'], ['Industries', '/industries'], ['About', '/about']]
 export const marketingPages = {
-  '/': { title: 'IT Consulting in St. Louis', description: 'Salt and Light Technologies is a St. Louis-based full-service IT consulting firm serving businesses and public-sector organizations nationwide.', image: 'st-louis' },
+  '/': { title: 'IT Consulting in St. Louis', description: 'Salt and Light Technologies is a St. Louis-based full-service IT consulting firm serving businesses and public-sector organizations nationwide.', image: 'gateway-arch-dusk' },
   '/services': { title: 'IT Consulting Services', description: 'Explore seven IT consulting services, from technology strategy and procurement to engineering, infrastructure, security, automation, and managed IT.', image: 'services' },
   '/solutions': { title: 'Technology Solutions', description: 'Explore solutions for operational efficiency, customer experience, growth, security, modernization, and custom applications.', image: 'solutions' },
   '/industries': { title: 'Industries We Serve', description: 'Technology consulting for small businesses, enterprises, educational institutions, and government organizations nationwide.', image: 'government' },
-  '/about': { title: 'About Salt and Light Technologies', description: 'Meet the St. Louis-based technology consulting firm helping organizations nationwide plan, build, and support the systems they depend on.', image: 'about' },
-  '/contact': { title: 'Contact Salt and Light Technologies', description: 'Tell us what you are working on and talk to a St. Louis-based IT consulting team about your next technology project.', image: 'contact' },
+  '/about': { title: 'About Salt and Light Technologies', description: 'Meet the St. Louis-based technology consulting firm helping organizations nationwide plan, build, and support the systems they depend on.', image: 'gateway-arch-dusk' },
+  '/contact': { title: 'Contact Salt and Light Technologies', description: 'Tell us what you are working on and talk to a St. Louis-based IT consulting team about your next technology project.', image: 'gateway-arch-dusk' },
   ...Object.fromEntries([['services', services], ['solutions', solutions]].flatMap(([group, items]) =>
     items.map(item => [`/${group}/${item.slug}`, item])
   )),
